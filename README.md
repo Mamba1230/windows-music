@@ -8,6 +8,9 @@
 
 > Сторонний плагин, не является частью OBS Studio и не связан с проектом OBS. / A third-party plugin, not part of OBS Studio and not affiliated with the OBS Project.
 
+![Появление, смена трека, пауза](docs/demo.gif)
+![Настройки положения и размера](docs/demo-settings.gif)
+
 ---
 
 ## Русский
