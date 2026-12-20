@@ -1,10 +1,12 @@
-# Windows Music Overlay for OBS
+# Windows Music Overlay
 
 **Плагин OBS Studio: оверлей «Сейчас играет» для стрима и записи. Показывает трек из любого плеера и сервиса, который отображается в медиа-панели Windows.**
 
 **OBS Studio plugin: a "Now Playing" music overlay for streams and recordings. Shows the current track from any player or service that appears in the Windows media controls.**
 
 🇷🇺 [Русский](#русский) · 🇬🇧 [English](#english)
+
+> Сторонний плагин, не является частью OBS Studio и не связан с проектом OBS. / A third-party plugin, not part of OBS Studio and not affiliated with the OBS Project.
 
 ---
 
@@ -94,6 +96,14 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 **Карточка не скрывается на паузе.** Проверь «Скрыть через (секунд после паузы)»: значение 0 скрывает сразу.
 
+### Как создан проект (использование ИИ)
+
+Код плагина (C++, C#, HTML/JS) в значительной части написан ИИ-ассистентом **Claude** (Anthropic) в диалоге с автором. Автор задавал требования и поведение, собирал проект на Windows, тестировал в OBS 31.1.1 с реальными сервисами и сообщал о найденных проблемах, по которым код дорабатывался. Код не прошёл независимый аудит. Если найдёшь ошибку, пожалуйста, создай [issue](../../issues).
+
+### Сообщить об ошибке
+
+Открой [issue](../../issues) в этом репозитории: укажи версию OBS, Windows и плеер/сервис, а также строки `[windows-music]` из журнала OBS (Справка → Файлы журнала).
+
 ---
 
 ## English
@@ -150,6 +160,14 @@ Requires Visual Studio 2022 (C++ workload, Windows SDK 10.0.22621+), CMake 3.28+
 Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\build.ps1
 ```
+
+### How this project was made (AI disclosure)
+
+A large part of the code (C++, C#, HTML/JS) was written by the AI assistant **Claude** (Anthropic) in conversation with the author. The author defined the requirements and behavior, built the project on Windows, tested it in OBS 31.1.1 with real services, and reported the problems that were then fixed. The code has not been independently audited. If you find a bug, please open an [issue](../../issues).
+
+### Reporting bugs
+
+Open an [issue](../../issues) in this repository with your OBS and Windows versions, the player/service used, and the `[windows-music]` lines from the OBS log (Help → Log Files).
 
 ---
 

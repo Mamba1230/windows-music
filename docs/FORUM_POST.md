@@ -1,40 +1,32 @@
-# Текст для форума OBS (Resources)
+# ЧЕРНОВИК для форума. Перепиши своими словами, не вставляй как есть
 
-**Название:** Windows Music Overlay — now playing overlay for any Windows media player (Spotify, Yandex Music, YouTube Music, browsers…)
+Правила форума просят писать описание самому и честно указать участие ИИ. Ниже каркас: какие пункты должны быть в посте.
 
-**Категория:** Sources / Windows
+**Название ресурса:** Windows Music Overlay
+(без "OBS" в названии; логотип OBS не использовать)
 
-**Краткое описание (Tagline):** "Now Playing" overlay that reads Windows media sessions. Works with any player or service, no API keys.
+**Что должно быть в описании (по пунктам):**
+1. Что делает: источник "Windows Music" показывает карточку "сейчас играет" (обложка, трек, исполнитель, прогресс) из медиа-панели Windows. Работает с любыми плеерами и сервисами, которые в ней видны.
+2. Основные возможности: выбор приложения-источника, скрытие на паузе, положение/размер, акцентный цвет из обложки, настройки применяются сразу.
+3. Установка: установщик, затем Источники → + → Windows Music. Ручная установка: папка в `C:\ProgramData\obs-studio\plugins\`.
+4. Требования: Windows 10 (1809+) / 11 x64, OBS Studio 31.x (проверено на 31.1.1).
+5. Ссылка на исходный код (GitHub, GPL-2.0-or-later) и на скачивание (GitHub Releases).
+6. Как сообщить об ошибке: GitHub Issues и/или эта ветка ресурса.
+7. Скриншоты или видео карточки (обязательно).
+8. Disclaimer об ИИ (обязательно, своими словами): что код в значительной части написан ИИ-ассистентом Claude (Anthropic), а ты определял требования, собирал, тестировал и что именно проверял. Пример смысла (переформулируй под себя и пиши только то, что правда):
+   "Большая часть кода написана ИИ-ассистентом Claude. Я формулировал требования, собирал проект, тестировал в OBS 31.1.1 с [перечисли, чем реально проверял] и исправлял найденные проблемы вместе с ассистентом. Независимого аудита кода не было."
+9. Если текст не на английском, добавь английский перевод.
+10. Пометка: сторонний плагин, не связан с проектом OBS.
 
-**Описание (вставить в пост):**
-
-Windows Music Overlay adds a new **Windows Music** source to OBS Studio. It shows a clean now-playing card with cover art, title, artist and progress bar, taken directly from the Windows media controls (GSMTC/SMTC).
-
-Because it uses the system media session, it works with **any service or player that appears in the Windows media flyout**: Spotify, Yandex Music, VK Music, Apple Music, YouTube Music, SoundCloud, Tidal, Deezer, YouTube and other websites in Chrome/Edge/Firefox/Brave/Opera, Windows Media Player, foobar2000, AIMP, VLC, MusicBee and more. No API keys, no logins, fully local.
-
-**Features**
-- Show music from any app, or only from a chosen one (e.g. Spotify only)
-- Hide the card while music is paused (adjustable delay)
-- Any corner, top/bottom center, center, or free X/Y placement
-- Card size, margin, progress bar, equalizer, accent color from the cover art or custom
-- Settings apply instantly, no manual browser refresh
-- Multiple overlays with different settings
-
-**Install:** run the installer, restart OBS, then Sources → + → Windows Music.
-
-**Requirements:** Windows 10 (1809+) / 11 x64, OBS Studio 31.x.
-
-**Source code and releases:** <ссылка на GitHub>
-
-**Не забудь:** добавить скриншот или GIF, указать версию OBS в поле "Supported OBS versions", вставить ссылку на GitHub Releases как download.
+**Перед отправкой:** форум принимает только стабильные релизы. Проверь плагин на втором компьютере или чистой системе и не отправляй, если что-то ещё явно сырое. Ресурс могут отклонить, даже с disclaimer, это нормально.
 
 ---
 
 # GitHub: что вписать в About
 
-**Description:** OBS Studio plugin: Now Playing music overlay for any Windows media player or service (Spotify, Yandex Music, YouTube Music, browsers…). No API keys.
+**Description:** Now Playing music overlay plugin for OBS Studio on Windows: shows the current track from any player or service (Spotify, Yandex Music, YouTube Music, browsers...). No API keys. Third-party, not affiliated with OBS.
 
-**Topics (через пробел):** obs obs-studio obs-plugin obs-studio-plugin now-playing music-overlay spotify yandex-music youtube-music windows smtc gsmtc streaming twitch overlay cpp csharp
+**Topics:** obs-studio obs-plugin now-playing music-overlay spotify yandex-music youtube-music windows smtc gsmtc streaming twitch overlay cpp csharp
 
 **Release title:** v0.1.0 (beta)
 **Release assets:** `windows-music-0.1.0-setup.exe`
