@@ -19,6 +19,7 @@ public:
 
 	void publish_sessions(const std::string &json);
 	void set_config(const std::string &id, const std::string &json);
+	void set_theme(const std::string &id, const std::string &html_path); // "" = built-in overlay
 	void remove_config(const std::string &id);
 
 private:

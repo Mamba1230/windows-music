@@ -129,6 +129,12 @@ void core_set_config(const std::string &instance, const std::string &json)
 		g->server.set_config(instance, json);
 }
 
+void core_set_theme(const std::string &instance, const std::string &html_path)
+{
+	if (g)
+		g->server.set_theme(instance, html_path);
+}
+
 void core_remove_config(const std::string &instance)
 {
 	if (g)

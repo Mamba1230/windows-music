@@ -85,6 +85,7 @@ struct Server::Impl {
 	std::mutex mu; // guards the members below
 	std::vector<std::shared_ptr<Client>> clients;
 	std::unordered_map<std::string, std::string> configs;
+	std::unordered_map<std::string, std::string> themes; // id -> custom html path
 	std::string sessions = R"({"type":"sessions","sessions":[]})";
 
 	void remove_client(const std::shared_ptr<Client> &c)
@@ -100,8 +101,17 @@ struct Server::Impl {
 
 	void routes()
 	{
-		svr.Get("/overlay", [this](const httplib::Request &, httplib::Response &res) {
-			std::string html = read_file(overlayPath);
+		svr.Get("/overlay", [this](const httplib::Request &req, httplib::Response &res) {
+			std::string path = overlayPath;
+			{
+				std::lock_guard<std::mutex> lk(mu);
+				auto it = themes.find(req.get_param_value("id"));
+				if (it != themes.end())
+					path = it->second;
+			}
+			std::string html = read_file(path);
+			if (html.empty()) // custom file missing or empty: fall back to the built-in overlay
+				html = read_file(overlayPath);
 			if (html.empty()) {
 				res.status = 500;
 				res.set_content("overlay.html not found", "text/plain");
@@ -249,6 +259,16 @@ void Server::remove_config(const std::string &id)
 {
 	std::lock_guard<std::mutex> lk(d->mu);
 	d->configs.erase(id);
+	d->themes.erase(id);
+}
+
+void Server::set_theme(const std::string &id, const std::string &html_path)
+{
+	std::lock_guard<std::mutex> lk(d->mu);
+	if (html_path.empty())
+		d->themes.erase(id);
+	else
+		d->themes[id] = html_path;
 }
 
 } // namespace wm

@@ -6,7 +6,7 @@
 
 [Setup]
 AppId={{6C1B7E5A-3D52-4B0E-9C0B-5A7E2D4F1A90}
-AppName=Windows Music Overlay
+AppName=Windows Music Overlay for OBS
 AppVersion={#AppVersion}
 AppPublisher=MusicHub
 DefaultDirName={commonappdata}\obs-studio\plugins\windows-music
@@ -22,7 +22,7 @@ SolidCompression=yes
 ; Restart Manager notices OBS holding the plugin DLL and offers to close it
 CloseApplications=yes
 RestartApplications=no
-UninstallDisplayName=Windows Music Overlay
+UninstallDisplayName=Windows Music Overlay for OBS
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

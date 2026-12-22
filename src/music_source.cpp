@@ -7,11 +7,9 @@
 
 #include <algorithm>
 #include <atomic>
-#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <memory>
-#include <thread>
 #include <cstdint>
 #include <string>
 
@@ -25,7 +23,7 @@ struct Src {
 	bool showing = false;
 	bool active = false;
 	bool ready = false; // false while create() is still running
-	std::shared_ptr<std::atomic<unsigned>> gen = std::make_shared<std::atomic<unsigned>>(0);
+	std::atomic<float> refresh_in{0.0f};
 	uint32_t w = 1920;
 	uint32_t h = 1080;
 };
@@ -66,17 +64,28 @@ bool refresh_enum(void *param, obs_source_t *src)
 	return true;
 }
 
+void refresh_task(void *param)
+{
+	std::unique_ptr<std::string> needle(static_cast<std::string *>(param));
+	obs_enum_all_sources(refresh_enum, needle.get());
+}
+
 // Debounced: sliders fire many updates, we reload once after the last one.
 void schedule_refresh(Src *s)
 {
-	auto gen = s->gen;
-	unsigned mine = ++(*gen);
-	std::string needle = "/overlay?id=" + s->instance;
-	std::thread([gen, mine, needle] {
-		std::this_thread::sleep_for(std::chrono::milliseconds(500));
-		if (gen->load() == mine)
-			obs_enum_all_sources(refresh_enum, const_cast<std::string *>(&needle));
-	}).detach();
+	s->refresh_in = 0.5f;
+}
+
+void src_tick(void *data, float seconds)
+{
+	auto *s = static_cast<Src *>(data);
+	float left = s->refresh_in.load();
+	if (left <= 0.0f)
+		return;
+	left -= seconds;
+	s->refresh_in = left;
+	if (left <= 0.0f)
+		obs_queue_task(OBS_TASK_UI, refresh_task, new std::string("/overlay?id=" + s->instance), false);
 }
 
 void src_update(void *data, obs_data_t *settings)
@@ -85,6 +94,7 @@ void src_update(void *data, obs_data_t *settings)
 	apply_size(s, settings);
 
 	obs_data_set_string(settings, "url_view", core_overlay_url(s->instance).c_str());
+	core_set_theme(s->instance, obs_data_get_string(settings, "custom_html"));
 	// the overlay reads the very same keys, so the settings are its config
 	core_set_config(s->instance, obs_data_get_json(settings));
 
@@ -92,6 +102,7 @@ void src_update(void *data, obs_data_t *settings)
 		obs_data_t *bs = obs_data_create();
 		obs_data_set_int(bs, "width", s->w);
 		obs_data_set_int(bs, "height", s->h);
+		obs_data_set_bool(bs, "fps_custom", true);
 		obs_data_set_int(bs, "fps", std::clamp<long long>(obs_data_get_int(settings, "fps"), 1, 60));
 		obs_source_update(s->child, bs);
 		obs_data_release(bs);
@@ -119,6 +130,7 @@ void *src_create(obs_data_t *settings, obs_source_t *self)
 	obs_data_set_string(bs, "url", core_overlay_url(s->instance).c_str());
 	obs_data_set_int(bs, "width", 1920);
 	obs_data_set_int(bs, "height", 1080);
+	obs_data_set_bool(bs, "fps_custom", true);
 	obs_data_set_int(bs, "fps", 30);
 	obs_data_set_bool(bs, "shutdown", false);
 	obs_data_set_bool(bs, "restart_when_active", false);
@@ -141,7 +153,6 @@ void *src_create(obs_data_t *settings, obs_source_t *self)
 void src_destroy(void *data)
 {
 	auto *s = static_cast<Src *>(data);
-	++(*s->gen); // cancel a pending refresh
 	core_remove_config(s->instance);
 	if (s->child) {
 		if (s->active)
@@ -205,6 +216,9 @@ uint32_t src_height(void *data)
 void src_defaults(obs_data_t *d)
 {
 	obs_data_set_default_string(d, "app", "");
+	obs_data_set_default_string(d, "style", "card");
+	obs_data_set_default_bool(d, "show_cover", true);
+	obs_data_set_default_string(d, "custom_html", "");
 	obs_data_set_default_bool(d, "hide_paused", true);
 	obs_data_set_default_int(d, "hide_delay", 0);
 	obs_data_set_default_string(d, "position", "bl");
@@ -265,6 +279,12 @@ bool accent_modified(obs_properties_t *props, obs_property_t *, obs_data_t *sett
 	return true;
 }
 
+bool reload_cb(obs_properties_t *, obs_property_t *, void *data)
+{
+	schedule_refresh(static_cast<Src *>(data));
+	return false;
+}
+
 obs_properties_t *src_properties(void *data)
 {
 	auto *s = static_cast<Src *>(data);
@@ -293,6 +313,12 @@ obs_properties_t *src_properties(void *data)
 	obs_properties_add_int_slider(p, "margin", T("Margin"), 0, 400, 1);
 	obs_properties_add_int_slider(p, "scale", T("Scale"), 50, 300, 5);
 
+	obs_property_t *style = obs_properties_add_list(p, "style", T("Style"), OBS_COMBO_TYPE_LIST,
+							OBS_COMBO_FORMAT_STRING);
+	obs_property_list_add_string(style, T("Style.Card"), "card");
+	obs_property_list_add_string(style, T("Style.Compact"), "compact");
+	obs_property_list_add_string(style, T("Style.Minimal"), "minimal");
+	obs_properties_add_bool(p, "show_cover", T("ShowCover"));
 	obs_properties_add_bool(p, "show_progress", T("ShowProgress"));
 	obs_properties_add_bool(p, "show_eq", T("ShowEq"));
 	obs_property_t *acc = obs_properties_add_bool(p, "accent_from_cover", T("AccentFromCover"));
@@ -303,6 +329,8 @@ obs_properties_t *src_properties(void *data)
 	obs_properties_add_int(p, "width", T("Width"), 64, 7680, 1);
 	obs_properties_add_int(p, "height", T("Height"), 64, 4320, 1);
 	obs_properties_add_int_slider(p, "fps", T("Fps"), 1, 60, 1);
+	obs_properties_add_path(p, "custom_html", T("CustomHtml"), OBS_PATH_FILE, "HTML (*.html *.htm)", nullptr);
+	obs_properties_add_button2(p, "reload", T("Reload"), reload_cb, s);
 	obs_properties_add_text(p, "url_view", T("Url"), OBS_TEXT_DEFAULT);
 
 	obs_data_release(st);
@@ -316,7 +344,9 @@ void register_music_source()
 	static obs_source_info info = {};
 	info.id = "windows_music_overlay";
 	info.type = OBS_SOURCE_TYPE_INPUT;
-	info.output_flags = OBS_SOURCE_VIDEO;
+	// CUSTOM_DRAW is required: otherwise libobs keeps its default effect active around video_render
+	// and the nested Browser Source cannot start its own effect, so nothing gets drawn.
+	info.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_CUSTOM_DRAW | OBS_SOURCE_SRGB;
 	info.icon_type = OBS_ICON_TYPE_BROWSER;
 	info.get_name = src_name;
 	info.create = src_create;
@@ -329,6 +359,7 @@ void register_music_source()
 	info.activate = src_activate;
 	info.deactivate = src_deactivate;
 	info.video_render = src_render;
+	info.video_tick = src_tick;
 	info.get_width = src_width;
 	info.get_height = src_height;
 	obs_register_source(&info);

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<style>
+  body { margin: 0; background: transparent; font-family: "Segoe UI", sans-serif; color: #fff; }
+  #box { position: absolute; left: 24px; bottom: 24px; display: flex; gap: 12px; align-items: center;
+         padding: 10px 18px 10px 10px; background: rgba(0, 0, 0, .75); border-left: 4px solid #1DB954; }
+  #box[hidden] { display: none; }
+  img { width: 56px; height: 56px; object-fit: cover; }
+  b { display: block; font-size: 20px; }
+</style>
+<div id="box" hidden>
+  <img id="cover" alt="">
+  <div><b id="title"></b><span id="artist"></span></div>
+</div>
+<script>
+  // Copy this file, change the look, then pick it in "Custom HTML". See docs/THEMES.md
+  const id = new URLSearchParams(location.search).get('id') || '';
+  let cfg = {}, sessions = [];
+  const $ = (n) => document.getElementById(n);
+
+  function render() {
+    const list = sessions.filter((s) => s.title && (!cfg.app || s.id === cfg.app));
+    const s = list.find((x) => x.playing) || list[0];
+    $('box').hidden = !s || (!s.playing && cfg.hide_paused !== false);
+    if (!s) return;
+    $('title').textContent = s.title;
+    $('artist').textContent = s.artist;
+    $('cover').hidden = !s.cover;
+    if (s.cover) $('cover').src = '/cover/' + encodeURIComponent(s.cover);
+  }
+
+  const events = new EventSource('/events?id=' + encodeURIComponent(id));
+  events.addEventListener('config', (e) => { cfg = JSON.parse(e.data); render(); });
+  events.addEventListener('sessions', (e) => { sessions = JSON.parse(e.data).sessions || []; render(); });
+</script>
